@@ -18,7 +18,7 @@ function Frame({ title, description, children }: { title: string; description: s
 /** The button page. The token is not on this page or in its address; pressing the button is what signs in. */
 export function ConfirmSignIn({ csrf }: { csrf: string }) {
   return (
-    <Frame title="Finish signing in" description="You opened a sign-in link. Press the button to sign in on this browser. The link works once.">
+    <Frame title="Finish signing in" description="You opened a sign-in link. Press the button to sign in on this browser. The link works once. This extra step is deliberate: email security scanners often open links automatically, and the button makes sure only you can use yours.">
       <form method="post" action="/api/auth/confirm">
         <input type="hidden" name="csrf" value={csrf} />
         <button type="submit" className={primary} data-testid="confirm-sign-in">Sign in</button>

@@ -51,6 +51,7 @@ export interface OwnedStore {
   status: StoreStatus; // store-level pill
   subscriptionStatus: SubscriptionStatus; // "SUB ACTIVE" / "PAST-DUE" footer pill
   memberCount: number;
+  removalEffectiveAt?: string; // real mode: scheduled removal cutoff from admin_stores (0063); absent when none
 }
 
 // Roster row + invite result
@@ -83,6 +84,9 @@ export interface BillingLine {
   coveredStores?: number; // real mode: pharmacies covered by the subscription (its quantity)
   retryDate?: string; // ISO; present when past_due
   amountLabel: string; // display only, e.g. "$49/mo" (demo; Phase-7 = real Stripe)
+  // Real mode (CF-09): the instant a scheduled removal takes effect, exactly as public.admin_stores returns it. Until
+  // then the pharmacy keeps full access. Absent or null when no removal is scheduled.
+  removalEffectiveAt?: string;
   // Actions are VISUAL ONLY: managePayment, cancel — no checkout, no charge.
 }
 

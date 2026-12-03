@@ -358,12 +358,14 @@ export class BillingOwnerOnlyError extends Error {
 export function createAdminServices(client?: RpcClient) {
   const unavailable = async (): Promise<ActionResult> => ({ ok: false, message: unavailableMessage });
   const denied = async (): Promise<never> => { throw new Error(unavailableMessage); };
-  type StoreRecord = { id: string; name: string; ncpdp: string | null; npi: string | null; status: string; subscription_status?: string | null; member_count: number };
+  type StoreRecord = { id: string; name: string; ncpdp: string | null; npi: string | null; status: string; subscription_status?: string | null; member_count: number; removal_effective_at?: string | null };
   const subscription = (value: string | null): OwnedStore["subscriptionStatus"] =>
     ["active", "past_due", "canceled", "trialing", "unpaid", "incomplete", "incomplete_expired", "paused"].includes(value || "") ? value as OwnedStore["subscriptionStatus"] : "unavailable";
   // admin_stores returns subscription_status only to the account owner (0060/0063). An absent key means billing is withheld
   // from this role ("owner_managed"); a present but unknown value stays an honest "unavailable".
-  const mapStore = (s: StoreRecord): OwnedStore => ({ storeId: s.id, name: s.name, ncpdp: s.ncpdp ?? "Unavailable", npi: s.npi ?? "Unavailable", status: s.status === "active" || s.status === "suspended" ? s.status : "unavailable", subscriptionStatus: "subscription_status" in s ? subscription(s.subscription_status ?? null) : "owner_managed", memberCount: Number(s.member_count) });
+  const mapStore = (s: StoreRecord): OwnedStore => ({ storeId: s.id, name: s.name, ncpdp: s.ncpdp ?? "Unavailable", npi: s.npi ?? "Unavailable", status: s.status === "active" || s.status === "suspended" ? s.status : "unavailable", subscriptionStatus: "subscription_status" in s ? subscription(s.subscription_status ?? null) : "owner_managed", memberCount: Number(s.member_count),
+    // CF-09: the scheduled removal cutoff admin_stores already returns (0063). Carried as stored; never recomputed here.
+    ...(typeof s.removal_effective_at === "string" && s.removal_effective_at ? { removalEffectiveAt: s.removal_effective_at } : {}) });
   const stores: OwnerStoresService = {
     async getOwner() {
       const connection = (await import("@/utils/supabase/client")).createClient();
@@ -399,7 +401,7 @@ export function createAdminServices(client?: RpcClient) {
     cancel_at: string | null; cancel_at_period_end: boolean | null; paid_through: string | null };
   // U-2: every value shown comes from that row; anything the row does not hold stays an honest "unavailable".
   const billingLine = (s: OwnedStore, sub: OverviewSubscription | null): BillingLine => {
-    const base = { storeId: s.storeId, storeName: s.name };
+    const base = { storeId: s.storeId, storeName: s.name, ...(s.removalEffectiveAt ? { removalEffectiveAt: s.removalEffectiveAt } : {}) };
     if (!sub) return { ...base, plan: "unavailable", subscriptionStatus: "unavailable", amountLabel: "Price unavailable" };
     if (sub.origin === "synthetic_seed") return { ...base, plan: "synthetic", subscriptionStatus: subscription(sub.status), amountLabel: "Not billed" };
     if (sub.origin !== "stripe") return { ...base, plan: "unavailable", subscriptionStatus: subscription(sub.status), amountLabel: "Price unavailable" };

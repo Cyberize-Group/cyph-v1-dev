@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import StatusPill from "@/components/admin-portal/StatusPill";
 import { subscriptionPill } from "@/components/admin-portal/statusPresentation";
-import { formatChargeDate } from "@/components/admin-portal/format";
+import { formatChargeDate, formatInstantCutoff } from "@/components/admin-portal/format";
 import { billingService } from "@/services/adminDemo";
 import type { ActionResult, BillingLine, BillingPlan } from "@/types/adminDemo";
 
@@ -60,6 +60,13 @@ const BillingRow = ({ line }: { line: BillingLine }) => {
         <p className="text-[13px] text-muted-foreground">
           {planText(line)} · {line.amountLabel} · {when}
         </p>
+        {/* CF-09: a scheduled removal is stated beside the still-true Active status. The pharmacy keeps access until the
+            cutoff, shown as the exact instant in the viewer's timezone; undoing it is done in Account & Billing. */}
+        {!isDemoMode() && line.removalEffectiveAt ? (
+          <p className="mt-1 text-[13px] text-foreground" role="status" data-testid={`billing-removal-${line.storeId}`}>
+            Scheduled to leave your subscription on {formatInstantCutoff(line.removalEffectiveAt)}. It keeps full access until then and is not billed at the next renewal.
+          </p>
+        ) : null}
       </div>
       <div className="flex items-center justify-between gap-3 md:justify-end">
         <StatusPill tone={pill.tone}>{pill.label}</StatusPill>

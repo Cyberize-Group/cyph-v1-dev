@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Inbox } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DataTable from "@/components/common/DataTable";
@@ -19,6 +20,8 @@ import KpiTiles from "./KpiTiles";
 import SummaryUnattributedNote from "./SummaryUnattributedNote";
 import { useOwedBook, countActiveFilters } from "./OwedBookContext";
 import { AccessBanner } from "./AccessBanner";
+import { SUPPORT_EMAIL } from "@/lib/support";
+import { isDemoMode } from "@/services/tenantScope";
 import {
   COMMERCIAL_COLUMNS,
   FEDERAL_COLUMNS,
@@ -51,7 +54,9 @@ const SkeletonRows = () => (
 // Main pane only (UI_SPEC v1.4 §A.1/§5.1). The filter rail lives in the left
 // sidebar (AdminSidebar); this consumes the shared filter state via context.
 const OwedBookScreen = () => {
-  const { filters, clearFilters, service, scopeReady, scopeLoading, refreshTick, refresh, optionsError } = useOwedBook();
+  const { filters, clearFilters, service, scopeReady, scopeLoading, refreshTick, refresh, optionsError, stores, scopeError } = useOwedBook();
+  // Loaded successfully and empty: not a loading state and not a failed read (those have their own messages).
+  const noStores = !isDemoMode() && !scopeLoading && !scopeError && stores.length === 0;
   const request = useMemo(() => ({}), [filters, service, refreshTick]);
   const activeFilterCount = countActiveFilters(filters);
   const [activeTab, setActiveTab] = useState<OwedTab>("commercial_dollars");
@@ -180,6 +185,20 @@ const OwedBookScreen = () => {
       </header>
 
       <StoreSelector />
+      {/* Customer feedback (CF-08): a signed-in person with no permitted pharmacy gets a plain explanation. It names no
+          pharmacy, account or person and gives no reason, because none is known here: access may never have been granted,
+          may have been removed, or the pharmacy may have left its subscription. */}
+      {noStores && (
+        <div role="status" className="pb-notice pb-tone-info text-sm" data-testid="no-stores-notice">
+          <p className="font-semibold">You don&apos;t have access to any pharmacy right now</p>
+          <p className="mt-0.5">
+            Your sign-in works, but no pharmacy is shared with this account at the moment. Access to a pharmacy is given by its
+            account owner or store admin, and it can also be removed by them. If you expected to see a pharmacy here, ask them to
+            invite you again, or check <Link className="pb-link" href="/invitations">your invitations</Link>. Need help? Contact{" "}
+            <a className="pb-link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+          </p>
+        </div>
+      )}
       {optionsError && <p role="alert">{optionsError}</p>}
 
       {/* At-a-glance active-filter badge (UI_SPEC §5.4) — reflects the APPLIED set. */}
@@ -198,7 +217,7 @@ const OwedBookScreen = () => {
         </div>
       )}
 
-      {!scopeReady && !scopeLoading ? <p role="status">Select a permitted store to view KPIs.</p> : kpiReady && kpis ? <KpiTiles kpis={kpis} /> : kpiReady && kpiError ? <div role="alert" className="pb-notice pb-tone-destructive text-sm"><p className="font-semibold">{kpiError}</p> <button onClick={refresh} className="pb-link mt-1 min-h-11">Retry KPIs</button></div> : <div aria-busy="true" aria-label="Loading KPIs" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">{["Commercial Underpaid","Scripts","Updated Difference","Owed"].map(label=><div key={label} className="pb-card px-4 py-3.5 text-[13px] text-muted-foreground">{label}<p className="text-2xl font-bold text-heading">—</p></div>)}</div>}
+      {noStores ? null : !scopeReady && !scopeLoading ? <p role="status">Select a permitted store to view KPIs.</p> : kpiReady && kpis ? <KpiTiles kpis={kpis} /> : kpiReady && kpiError ? <div role="alert" className="pb-notice pb-tone-destructive text-sm"><p className="font-semibold">{kpiError}</p> <button onClick={refresh} className="pb-link mt-1 min-h-11">Retry KPIs</button></div> : <div aria-busy="true" aria-label="Loading KPIs" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">{["Commercial Underpaid","Scripts","Updated Difference","Owed"].map(label=><div key={label} className="pb-card px-4 py-3.5 text-[13px] text-muted-foreground">{label}<p className="text-2xl font-bold text-heading">—</p></div>)}</div>}
 
       <Tabs
         value={activeTab}
@@ -218,7 +237,7 @@ const OwedBookScreen = () => {
 
       {activeTab === "federal_dollars" && <p className="text-sm text-muted-foreground">Federal reimbursement data is unavailable in this release.</p>}
       <div>
-        {!scopeReady && !scopeLoading ? <p role="status">No store data is available until a permitted store is selected.</p> : dataReady && error ? (
+        {noStores ? null : !scopeReady && !scopeLoading ? <p role="status">No store data is available until a permitted store is selected.</p> : dataReady && error ? (
           <div role="alert" className="pb-notice pb-tone-destructive flex flex-wrap items-center gap-3 text-sm">
             <span className="font-semibold">{error}</span>
             <button

@@ -191,8 +191,11 @@ describe('Member ProfileForm', () => {
 
     render(<ProfileForm user={userWithoutName} role={AppRole.MEMBER} />);
 
-    // Should show "member" (email prefix before @)
-    expect(screen.getByText('member')).toBeInTheDocument();
+    // Customer feedback CF-06 (2 Dec 2026): no name is made up from the email address. Without a saved name the page shows
+    // the same honest generic label as the header, and offers an empty "Your name" field. (Before: the prefix "member".)
+    expect(screen.getByText('Your account')).toBeInTheDocument();
+    expect(screen.queryByText('member')).toBeNull();
+    expect((screen.getByLabelText('Your name') as HTMLInputElement).value).toBe('');
   });
 
   it('renders the role-aware badge — Admin for an admin, not Member', () => {

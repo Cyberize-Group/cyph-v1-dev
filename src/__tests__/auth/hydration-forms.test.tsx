@@ -62,7 +62,10 @@ it("change password: Update is disabled in the server HTML; typed passwords surv
   expect(pw.value).toBe("typed-early-1");
   expect(ssrSubmitDisabled).toBe(true);
   expect((screen.getByRole("button", { name: "Update Password" }) as HTMLButtonElement).disabled).toBe(false);
-  await act(async () => { fireEvent.submit(container.querySelector("form") as HTMLFormElement); });
+  // Customer feedback CF-06 (2 Dec 2026): Profile now has a "Your name" form above this one, so the password form is
+  // picked by its own field instead of "the first form on the page".
+  void container;
+  await act(async () => { fireEvent.submit(pw.closest("form") as HTMLFormElement); });
   expect(mockUpdateUser).toHaveBeenCalledWith({ password: "typed-early-1" });
   act(() => root.unmount());
 });

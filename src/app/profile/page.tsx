@@ -20,10 +20,16 @@ const ProfilePage = async () => {
   const stores = await supabase.rpc("tenant_stores");
   const accountRole = !stores.error && Array.isArray(stores.data) ? viewerRoleLabel(stores.data as { capability: "owner" | "admin" | "member" }[]) : null;
 
+  // Customer feedback (CF-06, RB-5b): the name other people see lives on the person's profile row; the header reads a copy
+  // kept on the sign-in record. The profile row is the one that counts, so it is read here (the person's own row, with their
+  // own session) and the form offers to bring the header copy back into step when the two differ.
+  const profile = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+  const profileName = !profile.error && typeof profile.data?.full_name === "string" ? profile.data.full_name.trim() : null;
+
   return (
     <div className="container mx-auto p-6 max-w-2xl">
       <h1 className="pb-page-title mb-6">My Profile</h1>
-      <ProfileForm user={user} role={role} accountRole={accountRole} />
+      <ProfileForm user={user} role={role} accountRole={accountRole} profileName={profileName} />
     </div>
   );
 };

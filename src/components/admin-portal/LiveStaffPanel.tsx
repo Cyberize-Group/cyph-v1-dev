@@ -23,9 +23,25 @@ const post = async (url: string, body: unknown = {}) => {
   const json = await res.json().catch(() => ({}));
   return { ok: res.ok, data: json?.data, message: json?.error?.message as string | undefined };
 };
-const deliveryText = (d: string | undefined) =>
-  d === "sent" ? "Invitation email sent." : d === "blocked" ? "Invitation saved. Email delivery is disabled for this address in this environment." : "Invitation saved. The email could not be sent; use Resend.";
+// What the inviter is told (EC-2). A send that was definitely not made asks for a Resend. A send that could not be
+// confirmed does NOT: a Resend creates a new link that cancels the one that may already have arrived.
+export const deliveryText = (d: string | undefined) =>
+  d === "sent" ? "Invitation email sent."
+    : d === "blocked" ? "Invitation saved. Email delivery is disabled for this address in this environment."
+    : d === "unconfirmed" ? "Invitation saved. We could not confirm that the email was sent. Ask the person to check their inbox first. Use Resend only if nothing arrived: a resend replaces the earlier link."
+    : "Invitation saved. The email was not sent; use Resend.";
 const who = (m: { name: string; email: string }) => m.name || m.email;
+
+// Customer feedback (CF-10): an invitation's own status is history and is never rewritten: "accepted" stays accepted
+// after the person is removed. What the reader also needs is whether that person has access NOW, which only the current
+// people list says. `people` is null when that list could not be loaded, and then nothing about current access is claimed.
+const sameAddress = (a: unknown, b: unknown): boolean => typeof a === "string" && typeof b === "string" && a.trim() !== "" && a.trim().toLowerCase() === b.trim().toLowerCase();
+export function invitationStatusText(i: { email?: string | null; status: string }, people: { email?: string | null }[] | null): string {
+  if (i.status !== "accepted" || people === null) return i.status;
+  // A person or invitation with no readable address can match nobody (never a crash, never a false "has access").
+  const current = people.some((m) => sameAddress(m?.email, i.email));
+  return current ? "accepted · has access now" : "accepted earlier · does not have access now";
+}
 
 // false on the server and while hydrating, true once React owns the page (no effect, no extra render).
 const noSubscribe = () => () => {};
@@ -37,6 +53,7 @@ function Spin({ on, text, children }: { on: boolean; text: string; children: Rea
 
 export default function LiveStaffPanel({ storeId, storeName, canAppointAdmin }: { storeId: string; storeName?: string; canAppointAdmin: boolean }) {
   const [members, setMembers] = useState<StoreMember[]>([]);
+  const [membersKnown, setMembersKnown] = useState(false);   // false until the people list has loaded successfully
   const [invites, setInvites] = useState<Invite[]>([]);
   // F-Q2-002: the email field is uncontrolled. Text typed while the page is still hydrating (seen in WebKit) is never
   // overwritten by React, and Send reads the field itself, so the button cannot be stuck behind a missed change event.
@@ -51,10 +68,10 @@ export default function LiveStaffPanel({ storeId, storeName, canAppointAdmin }: 
 
   const load = useCallback(async () => {
     const [m, i] = await Promise.all([
-      storeMemberService.listMembers(storeId).catch(() => []),
+      storeMemberService.listMembers(storeId).catch(() => null),
       fetch(`/api/stores/${storeId}/invitations`, { cache: "no-store" }).then((r) => r.json()).then((j) => (j.data ?? []) as Invite[]).catch(() => []),
     ]);
-    setMembers(m); setInvites(i);
+    setMembers(m ?? []); setMembersKnown(m !== null); setInvites(i);
   }, [storeId]);
   useEffect(() => { void load(); }, [load]);
 
@@ -120,11 +137,12 @@ export default function LiveStaffPanel({ storeId, storeName, canAppointAdmin }: 
 
       <section aria-labelledby="pending-title" className="pb-card p-4">
         <h2 id="pending-title" className="pb-h2">Invitations</h2>
+        <p className="mt-1 text-xs text-muted-foreground">This is the history of invitations. Who has access today is listed under People with access.</p>
         {invites.length === 0 ? <p className="text-sm text-muted-foreground">No invitations.</p> : (
           <ul className="mt-2 divide-y divide-border">
             {invites.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                <span className="text-foreground">{i.email} · {i.role === "admin" ? "Store admin" : "Member"} · {i.status}{i.status === "pending" ? ` · ${i.attempts_remaining} sends left` : ""}</span>
+                <span className="text-foreground" data-testid={`invite-${i.id}`}>{i.email} · {i.role === "admin" ? "Store admin" : "Member"} · {invitationStatusText(i, membersKnown ? members : null)}{i.status === "pending" ? ` · ${i.attempts_remaining} sends left` : ""}</span>
                 {i.status === "pending" && (
                   <span className="flex gap-2">
                     <Button type="button" variant="outline" disabled={working} aria-busy={busy?.kind === "resend" && busy.id === i.id} onClick={() => void run({ kind: "resend", id: i.id }, () => post(`/api/invitations/${i.id}/resend`), (d) => deliveryText(d?.delivery))}>
