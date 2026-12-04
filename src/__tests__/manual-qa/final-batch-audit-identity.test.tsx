@@ -23,7 +23,10 @@ const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", B = "bbbbbbbb-bbbb-4bbb-8bbb-b
 describe("audit wording (presentation only)", () => {
   it("a completed removal request reads as SCHEDULED; the actual removal is the pharmacy record becoming removed", () => {
     const scheduled = describeAudit(row({ table_name: "store_operations", detail: { kind: "store_removal", store: "Store 03", state_from: "requested", state_to: "completed" } }));
-    expect(scheduled).toEqual({ what: "Store removal scheduled", details: "Store 03 · leaves at the end of the billing period", category: "stores" });
+    // Customer feedback CF-11 (2 Dec 2026): before migration 0072 the pharmacy record's own row is the listed event (it has
+    // the date), so this operation row is filed as a technical step; with 0072 it is the listed event (see customer-feedback tests).
+    expect(scheduled).toEqual({ what: "Store removal scheduled", details: "Store 03 · leaves at the end of the billing period", category: "system" });
+    expect(describeAudit(row({ table_name: "store_operations", detailVersion: 2, detail: { kind: "store_removal", store: "Store 03", state_from: "requested", state_to: "completed" } })).category).toBe("stores");
     expect(scheduled.what).not.toMatch(/completed/i);
     expect(describeAudit(row({ table_name: "store_operations", detail: { kind: "store_removal_undo", store: "Store 03", state_from: "requested", state_to: "completed" } })).what).toBe("Store kept (removal cancelled)");
     expect(describeAudit(row({ table_name: "businesses", detail: { store: "Store 03", status_from: "active", status_to: "removed" } }))).toEqual({ what: "Store removed", details: "Store 03", category: "stores" });
@@ -32,7 +35,8 @@ describe("audit wording (presentation only)", () => {
     const handover = { table_name: "user_businesses", detail: { user_id: OWNER, role_from: "admin", role_to: "member", person_name: "Moose Dev" } };
     const owner = describeAudit(row({ ...handover, ownerUserId: OWNER }));
     expect(owner.what).toBe("Store admin role delegated");
-    expect(owner.details).toBe("Moose Dev (account owner) delegated the Store admin role. Account ownership and billing are unchanged.");
+    // Customer feedback CF-02: the sentence now also says why Who shows the person who accepted.
+    expect(owner.details).toBe("Moose Dev (account owner) delegated the Store admin role by invitation. It took effect when the invited person accepted; Who shows that person. Account ownership and billing are unchanged.");
     expect(owner.details).not.toMatch(/→ Member/);
     const other = describeAudit(row({ ...handover, detail: { ...handover.detail, user_id: OTHER, person_name: "Pepper" }, ownerUserId: OWNER }));
     expect(other).toMatchObject({ what: "Store admin role handed over", details: "Pepper: Store admin → Member" });

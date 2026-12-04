@@ -27,6 +27,7 @@ const MemberRow = ({ member, onChanged }: MemberRowProps) => {
   const [busy, setBusy] = useState(false);
   const pill = memberStatusPill[member.accountStatus];
   const display = member.name || member.email;
+  const secondary = [member.name ? member.email : "", member.jobTitle ?? ""].filter(Boolean).join(" · ");
 
   const run = async (fn: () => Promise<ActionResult>) => {
     setBusy(true);
@@ -54,10 +55,9 @@ const MemberRow = ({ member, onChanged }: MemberRowProps) => {
         </Avatar>
         <div className="min-w-0">
           <p className="truncate font-semibold text-heading">{display}</p>
-          <p className="truncate text-[13px] text-muted-foreground">
-            {member.email}
-            {member.jobTitle ? ` · ${member.jobTitle}` : ""}
-          </p>
+          {/* Customer feedback (CF-06): a person without a saved name is shown by email once. The second line repeats the
+              email only when the first line is a real name; no name is derived from the address. */}
+          {secondary ? <p className="truncate text-[13px] text-muted-foreground" data-testid={`member-secondary-${member.memberId}`}>{secondary}</p> : null}
         </div>
       </div>
       {/* Manual QA 19 Nov 2026 (R5): real mode shows the person's role (Owner is the account owner) and points to the

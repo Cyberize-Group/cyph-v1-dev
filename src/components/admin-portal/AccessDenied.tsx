@@ -30,4 +30,25 @@ const AccessDenied = () => (
   </div>
 );
 
+// Customer feedback (CF-08; Director ruling D-7): a signed-in Member who opens an admin or billing page used to be sent to
+// the dashboard with no word. They now get this page, inside the normal signed-in frame. It shows nothing about any
+// pharmacy, account, person or bill: the decision is the server's (the layout renders this INSTEAD of the page), and every
+// admin read behind those pages still refuses a Member on its own.
+export const MemberDenied = () => (
+  <div className="mx-auto max-w-[560px] pb-card p-6" role="alert" data-testid="member-denied">
+    <div className="flex items-start gap-3">
+      <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div>
+        <h1 className="text-lg font-medium text-heading">You don&apos;t have access to this page</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Admin and billing pages are for the account owner and store admins. Your access to OwedBook is not affected. If you think you should manage a pharmacy, ask its account owner.
+        </p>
+        <Button asChild className="mt-4">
+          <Link href="/owedbook" data-testid="back-to-owedbook">Back to OwedBook</Link>
+        </Button>
+      </div>
+    </div>
+  </div>
+);
+
 export default AccessDenied;

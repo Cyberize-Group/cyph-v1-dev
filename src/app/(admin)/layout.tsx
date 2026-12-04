@@ -5,6 +5,7 @@ import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import { canAdminister, listTenantStores, isDemoMode } from "@/services/tenantScope";
 import AuthedShell from "@/components/layout/AuthedShell";
+import { MemberDenied } from "@/components/admin-portal/AccessDenied";
 
 interface LayoutProps {
   children: ReactNode;
@@ -19,7 +20,13 @@ export default async function AdminLayout({ children }: LayoutProps) {
   if (isDemoMode()) {
     if (role !== AppRole.ADMIN) redirect("/owedbook");
   } else if (!canAdminister(await listTenantStores(await createClient()))) {
-    redirect("/owedbook");
+    // Customer feedback (CF-08, D-7): an explicit, safe denial with a way back, instead of a silent redirect. The page
+    // itself is not rendered for this person; the server reads behind it refuse a Member regardless.
+    return (
+      <AuthedShell user={user} role={role}>
+        <div className="px-4 py-[18px] lg:px-[30px] lg:py-[26px]"><MemberDenied /></div>
+      </AuthedShell>
+    );
   }
 
   // Content-column gutter for every admin-portal screen — the designer's `.main`

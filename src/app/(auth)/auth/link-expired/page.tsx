@@ -1,6 +1,7 @@
 import { LinkExpired } from "@/components/auth/AuthPages";
 
-export const metadata = { title: "Sign-in link expired" };
+// Customer feedback (CF-04, S-2): every sign-in page tab reads "<page> · <app> · Pharmacy Books" in both apps.
+export const metadata = { title: "Sign-in link expired · OwedBook · Pharmacy Books" };
 
 export default function LinkExpiredPage() {
   return <LinkExpired />;

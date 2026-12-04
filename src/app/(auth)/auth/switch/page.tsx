@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { SwitchAccount } from "@/components/auth/AuthPages";
 import { createClient } from "@/utils/supabase/server";
 
-export const metadata = { title: "Different account" };
+// Customer feedback (CF-04, S-2): every sign-in page tab reads "<page> · <app> · Pharmacy Books" in both apps.
+export const metadata = { title: "Different account · OwedBook · Pharmacy Books" };
 export const dynamic = "force-dynamic";
 
 const mask = (email: string) => { const [l, d] = email.split("@"); return `${l.slice(0, 1)}${"•".repeat(Math.max(1, Math.min(6, l.length - 1)))}@${d}`; };

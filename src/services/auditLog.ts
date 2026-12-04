@@ -23,7 +23,10 @@ export async function loadAuditPage(opts: { includeReads: boolean; cursors?: Rec
     const before = opts.cursors?.[s.id] ?? null;
     let rows: RawAuditRow[];
     try {
-      rows = (await readRpc<{ rows: RawAuditRow[] }>("admin_audit", { p_business_id: s.id, p_limit: AUDIT_PAGE, p_before: before, p_include_reads: opts.includeReads }, client)).rows;
+      // detail_version (0072) says the rows carry the requester and checkout status. Absent before 0072: the page then
+      // words and files rows exactly as it did (see auditDescribe.ts).
+      const page = await readRpc<{ rows: RawAuditRow[]; detail_version?: number }>("admin_audit", { p_business_id: s.id, p_limit: AUDIT_PAGE, p_before: before, p_include_reads: opts.includeReads }, client);
+      rows = typeof page.detail_version === "number" ? page.rows.map((r) => ({ ...r, detailVersion: page.detail_version })) : page.rows;
     } catch (e) {
       if (!missingSignature(e)) throw e;
       detailed = false;
