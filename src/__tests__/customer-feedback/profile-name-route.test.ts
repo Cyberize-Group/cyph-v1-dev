@@ -11,7 +11,8 @@ jest.mock('@/utils/supabase/server', () => ({ createClient: async () => ({
   rpc: async (fn: string, args: unknown) => { mock.rpc.push({ fn, args }); return mock.rpcResult; },
 }) }));
 jest.mock('@/server/invitationMail', () => ({ dispatchInvitation: jest.fn() }));
-import { cleanName, POST } from '@/app/api/profile/name/route';
+import { POST } from '@/app/api/profile/name/route';
+import { cleanName } from '@/server/profileName';
 
 const OWN = 'http://localhost:3000';
 const post = (body: unknown, origin: string | null = OWN) => POST(new NextRequest(`${OWN}/api/profile/name`, { method: 'POST', headers: { 'content-type': 'application/json', ...(origin ? { origin } : {}) }, body: JSON.stringify(body) }));

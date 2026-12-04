@@ -4,18 +4,11 @@
 // here can change an email address, a password, a role or anyone else's record.
 import { type NextRequest } from 'next/server';
 import { err, ok, sameOrigin } from '@/server/staff';
+import { cleanName, NAME_MAX } from '@/server/profileName';
 import { createClient } from '@/utils/supabase/server';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-
-export const NAME_MAX = 80;
-/** Trimmed, inner whitespace collapsed; null when it is not an acceptable name (same rule as the database function). */
-export function cleanName(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const name = value.replace(/\s+/g, ' ').trim();
-  return name.length >= 1 && name.length <= NAME_MAX && !/[\u0001-\u001f\u007f]/.test(name) ? name : null;
-}
 
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return err(403, 'forbidden', 'Request refused.');
