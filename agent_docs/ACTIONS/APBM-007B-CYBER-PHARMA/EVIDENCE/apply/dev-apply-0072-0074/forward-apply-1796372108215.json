@@ -1,0 +1,13 @@
+{
+  "projectRef": "yrsuwikjnbmvpznrgydb",
+  "command": "apply",
+  "startedAt": "2026-12-04T08:14:56.510Z",
+  "committed": [
+    "0072_customer_feedback_audit_requester.sql",
+    "0073_customer_feedback_store_details.sql",
+    "0074_customer_feedback_profile_name.sql"
+  ],
+  "status": "PASS",
+  "lastCommitted": "0074_customer_feedback_profile_name.sql",
+  "finishedAt": "2026-12-04T08:15:08.215Z"
+}

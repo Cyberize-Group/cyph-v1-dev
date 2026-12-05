@@ -4,6 +4,22 @@
 > Updated after every plan completion. If this file is stale, the session log in
 > `agent_docs/SESSIONS/` is the fallback source of truth.
 
+## ▶ CUSTOMER_FEEDBACK_RWO_01 — GATE D PASS WITH FOLLOW-UP; ENGINEERING CLOSEOUT RECORDS WRITTEN (updated 2026-12-05, Asia/Dhaka) — read this first
+- **Last action:**
+  - The Engineer wrote the closeout records, records only.
+  - The Gate D sheet is installed byte for byte in `agent_docs/ACTIONS/CUSTOMER_FEEDBACK_RWO_01/` (SHA-256 `d2688dfb…179c05ad`).
+  - The closeout entry is in that folder's `JOURNAL.md`, and `README.md` is updated.
+  - The DEV apply receipts for 0072–0074 were verified: three migrations committed, ledger 74, 108 functions, every preservation comparison equal. The QA Lead accepted these as the closeout confirmation.
+- **Running on alpha:** OwedBook `2c1ee17bacd5b8adb130997b50bf54288190acae` (invitation transport `dedicated`), Account & Billing `fabfaea11d73a418d010aa19c555dca3fd7677c4`. Source: the QA Lead's build-information reads of 5 December. Revision names, times and deploy commands are unverified.
+- **Standing warning:** a plain OwedBook deploy clears the dedicated invitation settings until the deploy file carries them. After every OwedBook deploy, reapply the settings step and read the build information.
+- **Pending:**
+  - The QA Executor installs the verdict, the Gate Q certificate and Amendment 01.
+  - Then the Director makes the closeout commit on `qa/customer-feedback-01` in each repository. Its receipts, records and session and response files are uncommitted.
+  - The `main` route differs between Amendment 01 and verdict revision 2 §6 item 6; that is the Director's decision.
+  - Follow-ups open: GD-1 to GD-4, GD-6, T1-F-03, W-D1, R-2, L-1, N-1, P-1, P-3. GD-2 holds before any real customer data.
+- **Session file:** `agent_docs/SESSIONS/session_2026-12-05.md`. Return: `~/Downloads/CUSTOMER_FEEDBACK_RWO_01_CLOSEOUT_ENGINEER.md`.
+- **Note:** the blocks below are history and were not changed.
+
 **Last updated:** 2026-11-24 07:52 — **Session opened and closed here with no work done; ABM007_FINAL engineering starts from the Portal repository** · `abm007-final` @ `9597699` (OwedBook, no commits of its own), `cb4decd` (Portal) · External handoff ready **NO**
 **State:** nothing changed in the product. The canonical module pack is in the Portal at `cyph-payment-portal-dev-v1/agent_docs/ACTIONS/ABM007_FINAL/` (entry: `ABM_ENTRY.md`); this repository holds only the pointer `agent_docs/ACTIONS/ABM007_FINAL/README.md`. Work for this repository is listed in the pack's `CONTRACTS/NO_BREAK_AND_PATHS.md` section 2. The pack has not been read by Claudy yet.
 **Next step:** Tony opens a session in the Portal repository; the engineer reads `ABM_ENTRY.md` there. Nothing is pending approval. Uncommitted here: `RECOVERY.md`, `CHANGELOG.md`, `agent_docs/SESSIONS/session_2026-11-23.md`, `agent_docs/SESSIONS/session_2026-11-24.md`, and the untracked pointer `agent_docs/ACTIONS/ABM007_FINAL/README.md`.

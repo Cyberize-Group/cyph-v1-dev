@@ -1,0 +1,21 @@
+{
+  "mode": "rolled-back",
+  "at": "2026-12-04T08:16:33.109Z",
+  "members": 21,
+  "scope_equal_expected": 21,
+  "scope_diffs": [],
+  "owedbook_rows": {
+    "ok": 29
+  },
+  "owedbook_summary": {
+    "ok": 29
+  },
+  "owner_billing_overview": {
+    "ok": 10
+  },
+  "access_states": {
+    "active": 9,
+    "past_due_reminder": 1
+  },
+  "transaction_read_only": "off"
+}
